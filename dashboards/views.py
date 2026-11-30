@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from blogs.models import Category , Blog
 from django.contrib.auth.decorators import login_required
-from .forms import CategoryForm
+from .forms import BlogPostsForm, CategoryForm
 
 @login_required(login_url = 'login')
 
@@ -60,3 +60,15 @@ def posts(request):
         'posts' : posts
     }
     return render(request, 'dashboard/posts.html', context)
+
+def add_post(request):
+    if request.method == 'POST':
+        form = BlogPostsForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return 
+    form = BlogPostsForm()
+    context = {
+        'form' : form
+    }
+    return render(request, 'dashboard/add_post.html', context)
