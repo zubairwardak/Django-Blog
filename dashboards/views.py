@@ -64,11 +64,19 @@ def posts(request):
 def add_post(request):
     if request.method == 'POST':
         form = BlogPostsForm(request.POST, request.FILES)
+
         if form.is_valid():
-            form.save()
-            return 
-    form = BlogPostsForm()
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
+
+            return redirect('posts')
+
+    else:
+        form = BlogPostsForm()
+
     context = {
-        'form' : form
+        'form': form
     }
+
     return render(request, 'dashboard/add_post.html', context)
