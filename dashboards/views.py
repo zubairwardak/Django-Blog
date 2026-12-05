@@ -2,6 +2,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from blogs.models import Category , Blog
 from django.contrib.auth.decorators import login_required
 from .forms import BlogPostsForm, CategoryForm
+from django.template.defaultfilters import slugify
 
 @login_required(login_url = 'login')
 
@@ -68,8 +69,10 @@ def add_post(request):
         if form.is_valid():
             post = form.save(commit=False)
             post.author = request.user
+            # post.save()
+            title = form.cleaned_data['title']
+            post.slug = slugify(title) + '-' + str(post.id)
             post.save()
-
             return redirect('posts')
 
     else:
