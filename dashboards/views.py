@@ -83,3 +83,19 @@ def add_post(request):
     }
 
     return render(request, 'dashboard/add_post.html', context)
+
+def edit_post(request, pk):
+    post = get_object_or_404(Blog, pk=pk)
+    if request.method == 'POST':
+        form = BlogPostsForm(request.POST, request.FILES, instance=post)
+        if form.is_valid():
+            post = form.save()
+            title = form.cleaned_data['title']
+            post.slug = slugify(title) + '-' + str(post.id)
+            post.save()
+            return redirect('posts')
+    form = BlogPostsForm(instance=post)
+    context = {
+        'form' : form
+    }
+    return render(request, 'dashboard/edit_post.html', context)
