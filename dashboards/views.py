@@ -96,6 +96,12 @@ def edit_post(request, pk):
             return redirect('posts')
     form = BlogPostsForm(instance=post)
     context = {
-        'form' : form
+        'form' : form,
+        'post' : post
     }
     return render(request, 'dashboard/edit_post.html', context)
+
+def delete_post(request, pk):
+    post = get_object_or_404(Blog, pk=pk)
+    post.delete()
+    return redirect("posts")
